@@ -28,7 +28,7 @@ public class GetCurrentVersionAction implements ApplicationAction {
         log.trace("Calling GetCurrentVersionAction.apply() on application {}", application);
         VersionInfo versionInfo = actuatorService.getVersionInfo();
         log.debug("Version info received: {}", versionInfo);
-        String version = versionInfo.getVersion();
+        String version = versionInfo.version();
         if (null != version) {
             log.info("The client currently runs integrasjonspunkt version {}", version);
             setCurrentVersion(application, version);

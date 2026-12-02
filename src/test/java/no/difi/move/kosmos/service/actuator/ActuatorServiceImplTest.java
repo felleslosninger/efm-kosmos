@@ -103,8 +103,8 @@ public class ActuatorServiceImplTest {
                         .build()
         );
 
-        assertThat(actuatorServiceImpl.getVersionInfo().isResolved()).isFalse();
-        assertThat(actuatorServiceImpl.getVersionInfo().isResolved()).isTrue();
+        assertThat(actuatorServiceImpl.getVersionInfo().resolved()).isFalse();
+        assertThat(actuatorServiceImpl.getVersionInfo().resolved()).isTrue();
 
         verify(actuatorClient, times(2)).getVersionInfo();
     }

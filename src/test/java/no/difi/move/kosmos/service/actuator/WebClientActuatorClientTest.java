@@ -108,19 +108,19 @@ public class WebClientActuatorClientTest {
                 .setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON)
                 .setBody(json(new InfoResource().setBuild
                         (new InfoResource.BuildResource().setVersion("1")))));
-        assertThat(StringUtils.equals("1", target.getVersionInfo().getVersion())).isTrue();
+        assertThat(StringUtils.equals("1", target.getVersionInfo().version())).isTrue();
     }
 
     @Test
     public void getVersion_BadRequest_ShouldReturnUnresolved() {
         mockWebServer.enqueue(new MockResponse().setResponseCode(400));
-        assertThat(target.getVersionInfo().isResolved()).isFalse();
+        assertThat(target.getVersionInfo().resolved()).isFalse();
     }
 
     @Test
     public void getVersion_InternalServerError_ShouldReturnUnresolved() {
         mockWebServer.enqueue(new MockResponse().setResponseCode(500));
-        assertThat(target.getVersionInfo().isResolved()).isFalse();
+        assertThat(target.getVersionInfo().resolved()).isFalse();
     }
 
     @SneakyThrows(JsonProcessingException.class)
