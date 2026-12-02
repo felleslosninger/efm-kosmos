@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -28,7 +27,7 @@ public class EnvironmentServiceImpl implements EnvironmentService {
         List<String> exclusions = environment.keySet().stream()
                 .filter(k -> properties.getEnvironment().getPrefixesRemovedFromChildProcess().stream()
                         .anyMatch(k::startsWith))
-                .collect(Collectors.toList());
+                .toList();
         log.debug("Excluding the following variables from child process environment: {}", exclusions);
         exclusions.forEach(e -> environment.put(e, null));
         return environment;
