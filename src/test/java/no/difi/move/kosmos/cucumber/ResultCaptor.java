@@ -16,7 +16,7 @@ public class ResultCaptor<T> implements Answer<T> {
     private List<T> values = new ArrayList<>();
 
     T getLastValue() {
-        return values.get(values.size() - 1);
+        return values.getLast();
     }
 
     @Override
