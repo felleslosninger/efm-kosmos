@@ -15,6 +15,43 @@ KOSMOS er [eFormidling](https://docs.digdir.no/docs/eFormidling/Introduksjon/) s
 - Java 21
 - Maven 3.9
 
+## Oppgradering til KOSMOS 5.0.0
+KOSMOS 5.0.0 ligg under [Releases](https://github.com/felleslosninger/efm-kosmos/releases/tag/v5.0.0).
+Last ned `kosmos-v5.0.0.jar` og `kosmos-v5.0.0.jar.asc` frå releasen, og verifiser signaturen før du tek JAR-fila i bruk.
+Framgangsmåten står under [Verifisering av KOSMOS-JAR-fila](#verifisering-av-kosmos-jar-fila).
+
+### Breaking changes frå KOSMOS 4.0.0
+- Properties for nedlastingsadressa har fått nye namn. Dei gamle namna blir ignorerte utan feilmelding, og
+  standardverdien (`https://github.com`) blir då brukt. Har du sett dei lokalt, må du endre namna:
+
+  | Før (4.0.0) | No (5.0.0) |
+  |---|---|
+  | `kosmos.mavenCentral` | `kosmos.java-archive-repository-url` |
+  | `kosmos.mavenCentralConnectTimeoutInMs` | `kosmos.java-archive-repository-connect-timeout-in-ms` |
+  | `kosmos.mavenCentralReadTimeoutInMs` | `kosmos.java-archive-repository-read-timeout-in-ms` |
+
+- JAR-fila til integrasjonspunktet blir verifisert mot signaturen før **kvar** oppstart, også ved rollback.
+  KOSMOS må derfor nå nedlastingsadressa for å kunne starte integrasjonspunktet, og ein intern spegel må tilby
+  `.jar`, `.jar.asc` og `.jar.sha1`. Sjå [Signaturverifisering](#signaturverifisering).
+- Krava til signaturen og nøkkelen er strengare (mellom anna blir SHA-1 og andre svake hash-algoritmar avviste).
+  Sjå [Signaturverifisering](#signaturverifisering).
+- Når du oppgraderer frå 4.0.0: stopp integrasjonspunktet manuelt éin gong før du startar KOSMOS 5.0.0 (gjeld
+  integrasjonspunkt 4.2.3 eller nyare). KOSMOS 5.0.0 kan ikkje stoppe ein prosess som 4.0.0 starta, og startar ikkje
+  lenger ein ny versjon så lenge den gamle køyrer: synkroniseringa stoppar då med ein ERROR og e-posten
+  «Upgrade FAILED». Sjå [Stopp av køyrande versjon ved oppgradering](#stopp-av-køyrande-versjon-ved-oppgradering).
+
+### Andre endringar i 5.0.0
+- Spring Boot 4.
+- Release-workflowen signerer no KOSMOS-JAR-fila automatisk med kodesigneringsnøkkelen for eFormidling og legg
+  signaturen (`.jar.asc`) ved releasen.
+- KOSMOS stoppar integrasjonspunkt-prosessen han sjølv starta når `/manage/shutdown` ikkje er tilgjengeleg.
+- Heimekatalogen blir laga også når foreldrekatalogar manglar, og KOSMOS seier frå i loggen når han ikkje kan brukast.
+- Versjonsstrengen i versjonsfila blir validert, og ei JAR-fil som har feila validering, blir aldri starta.
+- Med `kosmos.integrasjonspunkt.autoRefresh=false` held KOSMOS fram med versjonen som køyrer.
+- Major-versjonen blir tolka rett når versjonen har v-prefiks.
+- Logstash-hendingane har appnamn, versjon, commit og organisasjonsnummer.
+- Lisensen er endra til BSD 3-Clause.
+
 ## Breaking changes frå KOSMOS v1.x til v2.x
 Desse endringane kom i v2 og gjeld framleis:
 
@@ -139,8 +176,8 @@ ikkje-tilbakekalla nøkkel og JAR-signaturar laga med han.
 Release av ny versjon gjerast via GitHub GUI
 - Gå til "Releases" i GitHub repo
 - Klikk på "Draft a new release"
-- Vel tagg (ny eller eksisterande). Bruk semantisk versjonering med v-prefiks, slik GitHub tilrår, til dømes `v4.0.0`.
-  Taggen blir brukt som han er, med prefikset: Maven-versjonen blir `v4.0.0` og JAR-fila `kosmos-v4.0.0.jar`.
+- Vel tagg (ny eller eksisterande). Bruk semantisk versjonering med v-prefiks, slik GitHub tilrår, til dømes `v5.0.0`.
+  Taggen blir brukt som han er, med prefikset: Maven-versjonen blir `v5.0.0` og JAR-fila `kosmos-v5.0.0.jar`.
 - Fyll inn tittel og beskrivelse
 - Klikk på "Publish release"
 
@@ -180,13 +217,16 @@ Skript for manuell signering, verifisering og forlenging av kodesigneringsnøkke
 [efm-integrasjonspunkt/signering](https://github.com/felleslosninger/efm-integrasjonspunkt/tree/main/signering).
 Når nøkkelen blir forlenga med `extend.sh`, må både `EFM_GPG_PRIVATE_KEY` og den publiserte offentlege nøkkelen oppdaterast.
 
-Signaturen kan verifiserast lokalt med `verify.sh` derifrå, eller direkte med gpg mot den publiserte nøkkelen:
+### Verifisering av KOSMOS-JAR-fila
+Signaturen kan verifiserast lokalt med `verify.sh` frå
+[efm-integrasjonspunkt/signering](https://github.com/felleslosninger/efm-integrasjonspunkt/tree/main/signering),
+eller direkte med gpg mot den publiserte nøkkelen:
 ```bash
 curl -fsSLO https://docs.digdir.no/resources/eformidling/public_keys/eformidling-key.asc
 # fingeravtrykket skal vere AEF2 7AA6 948A 3856 932A  F98E CA56 4339 3753 ECE3
 gpg --show-keys --with-fingerprint eformidling-key.asc
 gpg --import eformidling-key.asc
-gpg --verify kosmos-v4.0.0.jar.asc kosmos-v4.0.0.jar
+gpg --verify kosmos-v5.0.0.jar.asc kosmos-v5.0.0.jar
 ```
 `gpg --verify` skal svare «Good signature» og vise same fingeravtrykk.
 
