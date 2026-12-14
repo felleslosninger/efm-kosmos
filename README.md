@@ -63,6 +63,23 @@ oppstart viss ho finst, og verdiane i ho går føre alle andre kjelder, også ar
 | `kosmos.java-archive-repository-url` | `https://github.com` | Basis-URL for nedlasting av JAR-fila og signaturen, sjå [Signaturverifisering](#signaturverifisering). |
 | `kosmos.verification.publicKeyPaths[0]` | `file:${user.dir}/eformidling-key.asc` | Offentlege nøklar som signaturen blir verifisert mot. Property-en er ei liste, så fleire nøklar blir sette som `publicKeyPaths[1]` osv. |
 
+## Stopp av køyrande versjon ved oppgradering
+Før ein ny versjon blir starta, stoppar KOSMOS versjonen som køyrer:
+
+1. KOSMOS kallar `kosmos.integrasjonspunkt.shutdownURL` (`/manage/shutdown`). Integrasjonspunkt 4.2.3 og nyare
+   eksponerer ikkje dette endepunktet, så der feilar kallet.
+2. Feilar kallet, stoppar KOSMOS prosessen han sjølv starta. Prosess-ID og starttid ligg i `integrasjonspunkt.pid`
+   i heimekatalogen, slik at prosessen også blir funnen etter at KOSMOS er restarta. På Linux og macOS får
+   prosessen 60 sekund på å avslutte ryddig før han blir drepen. På Windows blir han avslutta med ein gong,
+   utan ryddig nedstenging.
+3. Svarar den gamle versjonen framleis på helsesjekken, blir den nye versjonen **ikkje** starta. Synkroniseringa
+   stoppar med ein ERROR, og det blir sendt e-post med emnet `Upgrade FAILED integrasjonspunkt-<versjon>.jar`.
+   Stopp då prosessen manuelt. KOSMOS prøver igjen ved neste synkronisering.
+
+Eit integrasjonspunkt som er starta utanfor KOSMOS, eller av ein KOSMOS-versjon utan `integrasjonspunkt.pid`
+(4.0.0 og eldre), kan KOSMOS berre stoppe gjennom `/manage/shutdown`. Etter oppgradering av KOSMOS må derfor
+integrasjonspunkt 4.2.3 eller nyare stoppast manuelt éin gong, før KOSMOS blir starta.
+
 ## Tryggleik i heimekatalogen
 KOSMOS lastar ned og startar integrasjonspunktet frå `kosmos.integrasjonspunkt.home` (standard er katalogen KOSMOS
 blir starta frå, `user.dir`).

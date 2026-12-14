@@ -232,6 +232,53 @@ class LauncherServiceImplTest {
     }
 
     @Test
+    void stopIntegrasjonspunkt_whenProcessWasStartedHere_thenProcessIsStopped() {
+        childEnvironment.put("KOSMOS_TEST_SLEEP_MS", "30000");
+        given(actuatorService.getStatus()).willReturn(HealthStatus.UP);
+        launcherService.launchIntegrasjonspunkt(VERSION, testAppJar.toFile());
+
+        assertThat(launcherService.stopIntegrasjonspunkt()).isTrue();
+
+        assertThat(ProcessHandle.current().children().noneMatch(ProcessHandle::isAlive)).isTrue();
+        assertThat(homeDir.resolve(LauncherServiceImpl.PID_FILE_NAME)).doesNotExist();
+    }
+
+    @Test
+    void stopIntegrasjonspunkt_whenKosmosHasBeenRestarted_thenProcessIsFoundAndStopped() {
+        childEnvironment.put("KOSMOS_TEST_SLEEP_MS", "30000");
+        given(actuatorService.getStatus()).willReturn(HealthStatus.UP);
+        launcherService.launchIntegrasjonspunkt(VERSION, testAppJar.toFile());
+        // a restarted KOSMOS has no reference to the process it started earlier
+        LauncherServiceImpl restarted = new LauncherServiceImpl(properties, actuatorService, environmentService, jarVerifier);
+
+        assertThat(restarted.stopIntegrasjonspunkt()).isTrue();
+
+        assertThat(ProcessHandle.current().children().noneMatch(ProcessHandle::isAlive)).isTrue();
+    }
+
+    @Test
+    void stopIntegrasjonspunkt_whenPidBelongsToAnotherProcess_thenNothingIsStopped() throws IOException {
+        childEnvironment.put("KOSMOS_TEST_SLEEP_MS", "30000");
+        given(actuatorService.getStatus()).willReturn(HealthStatus.UP);
+        launcherService.launchIntegrasjonspunkt(VERSION, testAppJar.toFile());
+        // same process id, but started at another time: the id has been reused by an unrelated process
+        long pid = ProcessHandle.current().children().findFirst().orElseThrow().pid();
+        Files.writeString(homeDir.resolve(LauncherServiceImpl.PID_FILE_NAME), pid + "\n1000\n");
+        LauncherServiceImpl restarted = new LauncherServiceImpl(properties, actuatorService, environmentService, jarVerifier);
+
+        assertThat(restarted.stopIntegrasjonspunkt()).isFalse();
+
+        assertThat(ProcessHandle.current().children().anyMatch(ProcessHandle::isAlive)).isTrue();
+    }
+
+    @Test
+    void stopIntegrasjonspunkt_whenNothingIsRunning_thenFalse() throws IOException {
+        Files.deleteIfExists(homeDir.resolve(LauncherServiceImpl.PID_FILE_NAME));
+
+        assertThat(launcherService.stopIntegrasjonspunkt()).isFalse();
+    }
+
+    @Test
     void applyEnvironment_putsValuesAndRemovesNullValues() {
         Map<String, String> target = new HashMap<>(Map.of("KEEP", "1", "REMOVE", "2", "REPLACE", "3"));
         Map<String, String> variables = new HashMap<>();
