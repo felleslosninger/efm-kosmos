@@ -13,6 +13,13 @@ Feature: Synchronization - Allowlisted
         "status": "UP"
     }
     """
+    And state is "Started" then a "POST" request to "/manage/shutdown" will set the state to "Stopped" and respond with status "200" and the following "application/vnd.spring-boot.actuator.v1+json;charset=UTF-8"
+    """
+    {
+        "message": "Shutting down, bye..."
+    }
+    """
+    And state is "Stopped" then a "GET" request to "/manage/health" will set the state to "Started" and respond with connection refused
     And a "GET" request to "/manage/info" will respond with status "200" and the following "application/vnd.spring-boot.actuator.v1+json;charset=UTF-8"
     """
     {

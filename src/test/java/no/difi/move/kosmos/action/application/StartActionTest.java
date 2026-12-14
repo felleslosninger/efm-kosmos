@@ -116,6 +116,8 @@ public class StartActionTest {
             verify(mailService).sendMail("Upgrade FAILED test.jar", "theStartupLog");
             verify(kosmosDirectoryJavaArchiveRepositoryMock).blockList(fileMock);
             verify(actuatorServiceMock).shutdown();
+            // the mocked shutdown endpoint fails, so the process is stopped instead
+            verify(launcherServiceMock).stopIntegrasjonspunkt();
         }
 
         @Test

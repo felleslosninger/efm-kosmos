@@ -48,7 +48,10 @@ public class StartAction implements ApplicationAction {
 
             if (actuatorService.getStatus() == HealthStatus.UP) {
                 log.trace("The application started in the mean time, but is now shutting down");
-                actuatorService.shutdown();
+                // integrasjonspunkt 4.2.3 and later do not expose the shutdown endpoint
+                if (!actuatorService.shutdown()) {
+                    launcherService.stopIntegrasjonspunkt();
+                }
             }
         }
 
